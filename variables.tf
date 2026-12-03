@@ -138,10 +138,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.connection_mode == null || (contains(["Default", "InitiatorOnly", "ResponderOnly"], item.connection_mode)))])
+      )
+    ])
+    error_message = "must be one of: Default, InitiatorOnly, ResponderOnly"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
         alltrue([for item in v.vpn_link : (item.route_weight == null || (item.route_weight >= 0))])
       )
     ])
     error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.protocol == null || (contains(["IKEv1", "IKEv2"], item.protocol)))])
+      )
+    ])
+    error_message = "must be one of: IKEv1, IKEv2"
   }
   validation {
     condition = alltrue([
@@ -170,11 +186,67 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (item.sa_data_size_kb >= 0 && item.sa_data_size_kb <= 2147483647)]))])
+      )
+    ])
+    error_message = "must be between 0 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["AES192", "AES128", "AES256", "DES", "DES3", "GCMAES192", "GCMAES128", "GCMAES256", "None"], item.encryption_algorithm))]))])
+      )
+    ])
+    error_message = "must be one of: AES192, AES128, AES256, DES, DES3, GCMAES192, GCMAES128, GCMAES256, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["GCMAES192", "GCMAES128", "GCMAES256", "MD5", "SHA1", "SHA256"], item.integrity_algorithm))]))])
+      )
+    ])
+    error_message = "must be one of: GCMAES192, GCMAES128, GCMAES256, MD5, SHA1, SHA256"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["AES192", "AES128", "AES256", "DES", "DES3", "GCMAES128", "GCMAES256"], item.ike_encryption_algorithm))]))])
+      )
+    ])
+    error_message = "must be one of: AES192, AES128, AES256, DES, DES3, GCMAES128, GCMAES256"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["GCMAES128", "GCMAES256", "MD5", "SHA1", "SHA384", "SHA256"], item.ike_integrity_algorithm))]))])
+      )
+    ])
+    error_message = "must be one of: GCMAES128, GCMAES256, MD5, SHA1, SHA384, SHA256"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["DHGroup1", "DHGroup14", "DHGroup2", "DHGroup24", "DHGroup2048", "ECP384", "ECP256", "None"], item.dh_group))]))])
+      )
+    ])
+    error_message = "must be one of: DHGroup1, DHGroup14, DHGroup2, DHGroup24, DHGroup2048, ECP384, ECP256, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["ECP384", "ECP256", "None", "PFSMM", "PFS1", "PFS14", "PFS2", "PFS24", "PFS2048"], item.pfs_group))]))])
+      )
+    ])
+    error_message = "must be one of: ECP384, ECP256, None, PFSMM, PFS1, PFS14, PFS2, PFS24, PFS2048"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
         alltrue([for item in v.vpn_link : (item.custom_bgp_address == null || alltrue([for item in item.custom_bgp_address : (length(item.ip_configuration_id) > 0)]))])
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 30 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 21 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
