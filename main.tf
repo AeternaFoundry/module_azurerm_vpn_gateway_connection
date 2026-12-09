@@ -62,6 +62,16 @@ resource "azurerm_vpn_gateway_connection" "vpn_gateway_connections" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "traffic_selector_policy" {
     for_each = each.value.traffic_selector_policy != null ? each.value.traffic_selector_policy : []
     content {

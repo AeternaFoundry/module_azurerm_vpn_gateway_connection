@@ -41,6 +41,11 @@ Optional:
         - propagated_route_table (optional, block):
             - labels (optional)
             - route_table_ids (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - traffic_selector_policy (block):
         - local_address_ranges (required)
         - remote_address_ranges (required)
@@ -89,6 +94,12 @@ EOT
         labels          = optional(set(string))
         route_table_ids = list(string)
       }))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     traffic_selector_policy = optional(list(object({
       local_address_ranges  = set(string)
