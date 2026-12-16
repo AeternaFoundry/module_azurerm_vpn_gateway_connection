@@ -125,6 +125,54 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_gateway_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.vpn_gateway_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.remote_vpn_site_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        v.routing == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.associated_route_table)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        v.routing == null || (v.routing.inbound_route_map_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.inbound_route_map_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        v.routing == null || (v.routing.outbound_route_map_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.outbound_route_map_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        v.routing == null || (v.routing.propagated_route_table == null || (alltrue([for x in v.routing.propagated_route_table.route_table_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
         v.routing == null || (v.routing.propagated_route_table == null || (v.routing.propagated_route_table.labels == null || (alltrue([for x in v.routing.propagated_route_table.labels : length(x) > 0]))))
       )
     ])
@@ -141,6 +189,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (can(regex("^(/[^/]+/[^/]+)+$", item.vpn_site_link_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
         alltrue([for item in v.vpn_link : (item.dpd_timeout_seconds == null || (item.dpd_timeout_seconds >= 9 && item.dpd_timeout_seconds <= 3600))])
       )
     ])
@@ -149,10 +205,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.egress_nat_rule_ids == null || (alltrue([for x in item.egress_nat_rule_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
+        alltrue([for item in v.vpn_link : (item.ingress_nat_rule_ids == null || (alltrue([for x in item.ingress_nat_rule_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_connections : (
         alltrue([for item in v.vpn_link : (item.connection_mode == null || (contains(["Default", "InitiatorOnly", "ResponderOnly"], item.connection_mode)))])
       )
     ])
-    error_message = "must be one of: Default, InitiatorOnly, ResponderOnly"
+    error_message = "must be one of: \"Default\", \"InitiatorOnly\", \"ResponderOnly\""
   }
   validation {
     condition = alltrue([
@@ -168,7 +240,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.protocol == null || (contains(["IKEv1", "IKEv2"], item.protocol)))])
       )
     ])
-    error_message = "must be one of: IKEv1, IKEv2"
+    error_message = "must be one of: \"IKEv1\", \"IKEv2\""
   }
   validation {
     condition = alltrue([
@@ -208,7 +280,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["AES192", "AES128", "AES256", "DES", "DES3", "GCMAES192", "GCMAES128", "GCMAES256", "None"], item.encryption_algorithm))]))])
       )
     ])
-    error_message = "must be one of: AES192, AES128, AES256, DES, DES3, GCMAES192, GCMAES128, GCMAES256, None"
+    error_message = "must be one of: \"AES192\", \"AES128\", \"AES256\", \"DES\", \"DES3\", \"GCMAES192\", \"GCMAES128\", \"GCMAES256\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -216,7 +288,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["GCMAES192", "GCMAES128", "GCMAES256", "MD5", "SHA1", "SHA256"], item.integrity_algorithm))]))])
       )
     ])
-    error_message = "must be one of: GCMAES192, GCMAES128, GCMAES256, MD5, SHA1, SHA256"
+    error_message = "must be one of: \"GCMAES192\", \"GCMAES128\", \"GCMAES256\", \"MD5\", \"SHA1\", \"SHA256\""
   }
   validation {
     condition = alltrue([
@@ -224,7 +296,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["AES192", "AES128", "AES256", "DES", "DES3", "GCMAES128", "GCMAES256"], item.ike_encryption_algorithm))]))])
       )
     ])
-    error_message = "must be one of: AES192, AES128, AES256, DES, DES3, GCMAES128, GCMAES256"
+    error_message = "must be one of: \"AES192\", \"AES128\", \"AES256\", \"DES\", \"DES3\", \"GCMAES128\", \"GCMAES256\""
   }
   validation {
     condition = alltrue([
@@ -232,7 +304,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["GCMAES128", "GCMAES256", "MD5", "SHA1", "SHA384", "SHA256"], item.ike_integrity_algorithm))]))])
       )
     ])
-    error_message = "must be one of: GCMAES128, GCMAES256, MD5, SHA1, SHA384, SHA256"
+    error_message = "must be one of: \"GCMAES128\", \"GCMAES256\", \"MD5\", \"SHA1\", \"SHA384\", \"SHA256\""
   }
   validation {
     condition = alltrue([
@@ -240,7 +312,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["DHGroup1", "DHGroup14", "DHGroup2", "DHGroup24", "DHGroup2048", "ECP384", "ECP256", "None"], item.dh_group))]))])
       )
     ])
-    error_message = "must be one of: DHGroup1, DHGroup14, DHGroup2, DHGroup24, DHGroup2048, ECP384, ECP256, None"
+    error_message = "must be one of: \"DHGroup1\", \"DHGroup14\", \"DHGroup2\", \"DHGroup24\", \"DHGroup2048\", \"ECP384\", \"ECP256\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -248,7 +320,7 @@ EOT
         alltrue([for item in v.vpn_link : (item.ipsec_policy == null || alltrue([for item in item.ipsec_policy : (contains(["ECP384", "ECP256", "None", "PFSMM", "PFS1", "PFS14", "PFS2", "PFS24", "PFS2048"], item.pfs_group))]))])
       )
     ])
-    error_message = "must be one of: ECP384, ECP256, None, PFSMM, PFS1, PFS14, PFS2, PFS24, PFS2048"
+    error_message = "must be one of: \"ECP384\", \"ECP256\", \"None\", \"PFSMM\", \"PFS1\", \"PFS14\", \"PFS2\", \"PFS24\", \"PFS2048\""
   }
   validation {
     condition = alltrue([
@@ -258,6 +330,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 21 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
